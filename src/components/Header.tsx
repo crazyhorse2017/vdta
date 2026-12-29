@@ -7,10 +7,152 @@ interface HeaderProps {
   site: SiteConfig;
 }
 
-function normalizePath(path: string): string {
-  if (!path || path === '/') return '/';
-  return '/' + path.replace(/^\/+|\/+$/g, '');
+function normalizePath(href: string): string {
+  const withoutHash = href.split('#')[0];
+  if (!withoutHash || withoutHash === '/') return '/';
+  return '/' + withoutHash.replace(/^\/+|\/+$/g, '');
 }
+
+function isExternalHref(item: NavItem): boolean {
+  return Boolean(
+    item.openInNewTab ||
+      /^https?:\/\//i.test(item.href) ||
+      item.href.startsWith('mailto:') ||
+      item.href.startsWith('tel:')
+  );
+}
+
+const DesktopNavItem: React.FC<{
+  item: NavItem;
+  currentPath: string;
+  depth: number;
+}> = ({ item, currentPath, depth }) => {
+  if (item.visible === false) return null;
+
+  const visibleChildren = (item.children ?? []).filter((c) => c.visible !== false);
+  const hasChildren = visibleChildren.length > 0;
+  const targetPath = normalizePath(item.href);
+  const active =
+    depth === 0 &&
+    (targetPath === '/'
+      ? currentPath === '/'
+      : currentPath === targetPath || currentPath.startsWith(`${targetPath}/`));
+
+  const external = isExternalHref(item);
+
+  return (
+    <li className={hasChildren ? 'vdta-has-children' : undefined}>
+      {external ? (
+        <a
+          href={item.href}
+          target={item.openInNewTab ? '_blank' : undefined}
+          rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+        >
+          {item.label}
+        </a>
+      ) : (
+        <Link to={item.href} data-active={active ? 'true' : 'false'}>
+          {item.label}
+        </Link>
+      )}
+
+      {hasChildren && (
+        <ul className="vdta-submenu">
+          {visibleChildren.map((child, idx) => (
+            <DesktopNavItem
+              key={`${depth + 1}-${child.label}-${idx}`}
+              item={child}
+              currentPath={currentPath}
+              depth={depth + 1}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+};
+
+const MobileNavItem: React.FC<{
+  item: NavItem;
+  currentPath: string;
+  depth: number;
+  enableSubmenuToggle: boolean;
+  onNavigate: () => void;
+}> = ({ item, currentPath, depth, enableSubmenuToggle, onNavigate }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  if (item.visible === false) return null;
+
+  const visibleChildren = (item.children ?? []).filter((c) => c.visible !== false);
+  const hasChildren = visibleChildren.length > 0;
+  const targetPath = normalizePath(item.href);
+  const active =
+    depth === 0 &&
+    (targetPath === '/'
+      ? currentPath === '/'
+      : currentPath === targetPath || currentPath.startsWith(`${targetPath}/`));
+
+  const external = isExternalHref(item);
+  const indentPx = 20 + depth * 18;
+
+  return (
+    <li>
+      <div className="vdta-mobile-nav-row" data-active={active ? 'true' : 'false'}>
+        {external ? (
+          <a
+            href={item.href}
+            target={item.openInNewTab ? '_blank' : undefined}
+            rel={item.openInNewTab ? 'noopener noreferrer' : undefined}
+            className="vdta-mobile-nav-item"
+            style={{ paddingLeft: `${indentPx}px` }}
+            onClick={onNavigate}
+          >
+            {item.label}
+          </a>
+        ) : (
+          <Link
+            to={item.href}
+            className="vdta-mobile-nav-item"
+            style={{ paddingLeft: `${indentPx}px` }}
+            onClick={onNavigate}
+          >
+            {item.label}
+          </Link>
+        )}
+
+        {hasChildren && enableSubmenuToggle && (
+          <button
+            type="button"
+            aria-label={expanded ? `Collapse ${item.label} submenu` : `Expand ${item.label} submenu`}
+            aria-expanded={expanded}
+            onClick={() => setExpanded((prev) => !prev)}
+            className="vdta-mobile-sub-toggle"
+          >
+            <ChevronDown
+              size={18}
+              className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            />
+          </button>
+        )}
+      </div>
+
+      {hasChildren && enableSubmenuToggle && expanded && (
+        <ul className="list-none m-0 p-0">
+          {visibleChildren.map((child, idx) => (
+            <MobileNavItem
+              key={`m-${depth + 1}-${child.label}-${idx}`}
+              item={child}
+              currentPath={currentPath}
+              depth={depth + 1}
+              enableSubmenuToggle={enableSubmenuToggle}
+              onNavigate={onNavigate}
+            />
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+};
 
 export const Header: React.FC<HeaderProps> = ({ site }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -21,6 +163,7 @@ export const Header: React.FC<HeaderProps> = ({ site }) => {
 
   const currentPath = normalizePath(location.pathname);
   const navItems = (header?.navItems ?? []).filter((item) => item.visible !== false);
+  const enableMobileSubmenuToggle = header?.enableMobileSubmenuToggle !== false;
 
   const headerStyle = {
     '--vdta-header-h-desktop': header?.heightDesktop || '64px',
@@ -28,16 +171,14 @@ export const Header: React.FC<HeaderProps> = ({ site }) => {
     '--vdta-header-px-desktop': header?.paddingXDesktop || '8%',
     '--vdta-header-px-tablet': header?.paddingXTablet || '5%',
     '--vdta-nav-color': header?.navLinkColor || 'var(--vdta-color-primary)',
-    '--vdta-nav-hover-color': header?.navLinkHoverColor || 'var(--vdta-color-text)',
+    '--vdta-nav-hover-color': header?.navLinkHoverColor || 'var(--vdta-color-primary)',
     '--vdta-nav-active-color': header?.navLinkActiveColor || 'var(--vdta-color-primary)',
+    '--vdta-dropdown-bg': header?.dropdownBackgroundColor || '#FFFFFF',
+    '--vdta-dropdown-divider': header?.dropdownDividerColor || '#EEEEEE',
+    '--vdta-dropdown-caret': header?.dropdownCaretColor || '#666666',
+    '--vdta-dropdown-minw': header?.dropdownMinWidth || '150px',
     backgroundColor: header?.backgroundColor || 'var(--vdta-color-header-bg)',
   } as React.CSSProperties;
-
-  const isActive = (item: NavItem) => {
-    const target = normalizePath(item.href);
-    if (target === '/') return currentPath === '/';
-    return currentPath === target || currentPath.startsWith(`${target}/`);
-  };
 
   return (
     <header
@@ -73,63 +214,15 @@ export const Header: React.FC<HeaderProps> = ({ site }) => {
 
       {/* Right: Desktop Navigation (>= 768px) */}
       <nav aria-label="Main menu" className="hidden md:flex items-center">
-        <ul className="list-none m-0 p-0 flex items-center flex-wrap">
-          {navItems.map((item) => {
-            const hasChildren = Boolean(item.children && item.children.length > 0);
-            const active = isActive(item);
-            const isExternal = /^https?:\/\//i.test(item.href) || item.openInNewTab;
-
-            return (
-              <li key={`${item.label}-${item.href}`} className="relative group">
-                {isExternal ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="vdta-nav-link inline-flex items-center gap-1"
-                  >
-                    {item.label}
-                    {hasChildren && <ChevronDown size={13} />}
-                  </a>
-                ) : (
-                  <Link
-                    to={item.href}
-                    data-active={active ? 'true' : 'false'}
-                    className="vdta-nav-link inline-flex items-center gap-1"
-                  >
-                    {item.label}
-                    {hasChildren && <ChevronDown size={13} />}
-                  </Link>
-                )}
-
-                {hasChildren && (
-                  <ul className="hidden group-hover:block absolute left-0 top-full min-w-[200px] bg-white shadow-md border border-slate-100 py-2 z-50 list-none m-0">
-                    {item.children!.map((child) => (
-                      <li key={`${child.label}-${child.href}`}>
-                        {child.openInNewTab || /^https?:\/\//i.test(child.href) ? (
-                          <a
-                            href={child.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="block px-4 py-2 text-sm text-[var(--vdta-color-text)] hover:text-[var(--vdta-color-primary)] hover:bg-slate-50"
-                          >
-                            {child.label}
-                          </a>
-                        ) : (
-                          <Link
-                            to={child.href}
-                            className="block px-4 py-2 text-sm text-[var(--vdta-color-text)] hover:text-[var(--vdta-color-primary)] hover:bg-slate-50"
-                          >
-                            {child.label}
-                          </Link>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
+        <ul className="vdta-nav-menu">
+          {navItems.map((item, idx) => (
+            <DesktopNavItem
+              key={`d-0-${item.label}-${idx}`}
+              item={item}
+              currentPath={currentPath}
+              depth={0}
+            />
+          ))}
         </ul>
       </nav>
 
@@ -176,54 +269,19 @@ export const Header: React.FC<HeaderProps> = ({ site }) => {
       {mobileOpen && (
         <nav
           aria-label="Mobile menu"
-          className="md:hidden absolute left-0 right-0 top-full z-50 w-full shadow-md"
+          className="md:hidden absolute left-0 right-0 top-full z-50 w-full shadow-md bg-white"
         >
           <ul className="list-none m-0 p-0">
-            {navItems.map((item) => {
-              const active = isActive(item);
-              const isExternal = /^https?:\/\//i.test(item.href) || item.openInNewTab;
-
-              return (
-                <li key={`mobile-${item.label}-${item.href}`}>
-                  {isExternal ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="vdta-mobile-nav-item"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link
-                      to={item.href}
-                      data-active={active ? 'true' : 'false'}
-                      className="vdta-mobile-nav-item"
-                      onClick={() => setMobileOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  )}
-
-                  {item.children && item.children.length > 0 && (
-                    <ul className="list-none m-0 p-0">
-                      {item.children.map((child) => (
-                        <li key={`mobile-child-${child.label}-${child.href}`}>
-                          <Link
-                            to={child.href}
-                            className="vdta-mobile-nav-item pl-9 text-sm"
-                            onClick={() => setMobileOpen(false)}
-                          >
-                            {child.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
+            {navItems.map((item, idx) => (
+              <MobileNavItem
+                key={`m-0-${item.label}-${idx}`}
+                item={item}
+                currentPath={currentPath}
+                depth={0}
+                enableSubmenuToggle={enableMobileSubmenuToggle}
+                onNavigate={() => setMobileOpen(false)}
+              />
+            ))}
           </ul>
         </nav>
       )}

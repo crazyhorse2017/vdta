@@ -10,6 +10,14 @@ interface CmsPageProps {
 
 const LEGACY_HASH_ALIASES: Record<string, string> = {
   joinvtda: 'join-vdta',
+  'join-vdta': 'join-vdta',
+  'about-us': 'Background',
+  'our-mission': 'Mission',
+  leadership: 'board',
+  recentevents: 'Upcoming',
+  requirements: 'workforce',
+  education: 'workforce',
+  partners: 'workforce',
 };
 
 export const CmsPage: React.FC<CmsPageProps> = ({ page }) => {
@@ -43,7 +51,9 @@ export const CmsPage: React.FC<CmsPageProps> = ({ page }) => {
         document.getElementById(rawId) ||
         document.querySelector(`[id="${targetId}" i]`);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        requestAnimationFrame(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
         return;
       }
     }

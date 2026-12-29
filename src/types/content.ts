@@ -93,18 +93,12 @@ export interface ThemeConfig {
   customCss?: string;
 }
 
-export interface NavChildItem {
-  label: string;
-  href: string;
-  openInNewTab?: boolean;
-}
-
 export interface NavItem {
   label: string;
   href: string;
   openInNewTab?: boolean;
   visible?: boolean;
-  children?: NavChildItem[];
+  children?: NavItem[];
 }
 
 export interface FooterLink {
@@ -137,6 +131,11 @@ export interface SiteConfig {
     navLinkActiveColor?: string;
     mobileToggleColor?: string;
     mobileToggleBg?: string;
+    dropdownBackgroundColor?: string;
+    dropdownDividerColor?: string;
+    dropdownCaretColor?: string;
+    dropdownMinWidth?: string;
+    enableMobileSubmenuToggle?: boolean;
     navItems: NavItem[];
   };
   footer: {

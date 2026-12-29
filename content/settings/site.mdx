@@ -21,10 +21,15 @@ header:
   logoWidth: '100px'
   logoHref: /
   navLinkColor: '#1BA896'
-  navLinkHoverColor: '#253237'
+  navLinkHoverColor: '#1BA896'
   navLinkActiveColor: '#1BA896'
   mobileToggleColor: '#C2DFE3'
   mobileToggleBg: '#0000000D'
+  dropdownBackgroundColor: '#FFFFFF'
+  dropdownDividerColor: '#EEEEEE'
+  dropdownCaretColor: '#666666'
+  dropdownMinWidth: '150px'
+  enableMobileSubmenuToggle: true
   navItems:
     - label: Home
       href: /
@@ -35,7 +40,22 @@ header:
       href: /about
       openInNewTab: false
       visible: true
-      children: []
+      children:
+        - label: Background
+          href: /about#Background
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Mission
+          href: /about#Mission
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Leadership / Officers
+          href: /about#board
+          openInNewTab: false
+          visible: true
+          children: []
     - label: Engagement
       href: /engagement
       openInNewTab: false
@@ -45,17 +65,70 @@ header:
       href: /events
       openInNewTab: false
       visible: true
-      children: []
+      children:
+        - label: Upcoming Events
+          href: /events#Upcoming
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Recent Events
+          href: /events#recentevents
+          openInNewTab: false
+          visible: true
+          children: []
     - label: Membership
       href: /membership
       openInNewTab: false
       visible: true
-      children: []
+      children:
+        - label: Join VTDA
+          href: /membership#joinvtda
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Levels of Membership
+          href: /membership#joinvtda
+          openInNewTab: false
+          visible: true
+          children:
+            - label: Members (DBE Only)
+              href: /membership#joinvtda
+              openInNewTab: false
+              visible: true
+            - label: Affiliates (Non-DBE Firms)
+              href: /membership#joinvtda
+              openInNewTab: false
+              visible: true
+        - label: Benefits of Membership
+          href: /membership#joinvtda
+          openInNewTab: false
+          visible: true
+          children: []
     - label: Resources
       href: /resources
       openInNewTab: false
       visible: true
-      children: []
+      children:
+        - label: DBE Requirements
+          href: /resources#Requirements
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Continuing Education
+          href: /resources#Education
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Workforce Development
+          href: /resources#workforce
+          openInNewTab: false
+          visible: true
+          children: []
+        - label: Community Partners
+          href: /resources#partners
+          openInNewTab: false
+          visible: true
+          children: []
     - label: Contact Us
       href: /contact
       openInNewTab: false
@@ -78,4 +151,4 @@ notFound:
   buttonHref: /
 ---
 
-Site-wide identity, header navigation, and footer settings for **VDTA**.
+Site-wide identity, header navigation (including multi-level dropdowns), and footer settings for **VDTA**.

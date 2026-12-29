@@ -676,8 +676,31 @@ content:
             type: color
             default: '#0000000D'
             options: { format: hex, alpha: true }
+          - name: dropdownBackgroundColor
+            label: Dropdown Panel Background
+            type: color
+            default: '#FFFFFF'
+            options: { format: hex, alpha: true }
+          - name: dropdownDividerColor
+            label: Dropdown Item Divider Color
+            type: color
+            default: '#EEEEEE'
+            options: { format: hex, alpha: true }
+          - name: dropdownCaretColor
+            label: Dropdown Caret Arrow Color
+            type: color
+            default: '#666666'
+            options: { format: hex }
+          - name: dropdownMinWidth
+            label: Dropdown Min Width (e.g. 150px)
+            type: string
+            default: '150px'
+          - name: enableMobileSubmenuToggle
+            label: Allow Expanding Nested Submenus on Mobile
+            type: boolean
+            default: true
           - name: navItems
-            label: Navigation Links
+            label: Navigation Links (Supports 3 Levels of Nested Dropdowns)
             type: object
             list:
               collapsible:
@@ -701,22 +724,53 @@ content:
                 type: boolean
                 default: true
               - name: children
-                label: Optional Dropdown Sub-Links
+                label: Level-1 Dropdown Items
                 type: object
-                list: true
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: '{label} ({href})'
                 fields:
                   - name: label
-                    label: Sub-Link Label
+                    label: Dropdown Item Label
                     type: string
                     required: true
                   - name: href
-                    label: Sub-Link Path or URL
+                    label: Dropdown Item Path or URL
                     type: string
                     required: true
                   - name: openInNewTab
                     label: Open in New Tab
                     type: boolean
                     default: false
+                  - name: visible
+                    label: Visible
+                    type: boolean
+                    default: true
+                  - name: children
+                    label: Level-2 Nested Flyout Items
+                    type: object
+                    list:
+                      collapsible:
+                        collapsed: true
+                        summary: '{label} ({href})'
+                    fields:
+                      - name: label
+                        label: Nested Item Label
+                        type: string
+                        required: true
+                      - name: href
+                        label: Nested Item Path or URL
+                        type: string
+                        required: true
+                      - name: openInNewTab
+                        label: Open in New Tab
+                        type: boolean
+                        default: false
+                      - name: visible
+                        label: Visible
+                        type: boolean
+                        default: true
       - name: footer
         label: Footer Settings
         type: object
