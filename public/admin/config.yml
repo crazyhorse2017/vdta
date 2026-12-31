@@ -1810,10 +1810,35 @@ collections:
             media_folder: /public/media/images
             public_folder: /media/images
             required: false
+          - name: featuredImageCrop
+            label: Crop & Frame Featured Image
+            widget: image-crop
+            sourceField: featuredImage
+            required: false
           - name: body
             label: Post Content (MDX)
             widget: richtext
             required: false
+      - name: layout
+        label: Page Order
+        fields:
+          - name: layoutOrder
+            label: Event Page Section Order (Drag to Reorder)
+            widget: block-order
+            required: false
+            blocks:
+              - id: back
+                label: Back to Events Link
+                description: Top return link
+              - id: header
+                label: Title & Publish Date
+                description: Event heading and optional date
+              - id: featured-image
+                label: Featured Image
+                description: Cropped / framed event image (drag below Body to move it!)
+              - id: body
+                label: Post Content (MDX)
+                description: Main rich-text / MDX content
       - name: settings
         label: Settings
         fields:

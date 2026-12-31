@@ -386,6 +386,26 @@ export interface PageFrontmatter {
   sections?: PageSectionData[];
 }
 
+export interface ImageCropConfig {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  naturalRatio?: number;
+  aspect?: string;
+  size?: 'full' | 'large' | 'medium' | 'compact';
+  align?: 'left' | 'center' | 'right';
+  radius?: 'none' | 'soft' | 'rounded' | 'pill';
+  maxHeight?: number;
+  caption?: string;
+  alt?: string;
+}
+
+export interface LayoutBlockItem {
+  id: string;
+  visible?: boolean;
+}
+
 export interface EventFrontmatter {
   title: string;
   slug: string;
@@ -393,6 +413,8 @@ export interface EventFrontmatter {
   category?: 'events' | 'recent-events' | 'meetings';
   summary?: string;
   featuredImage?: string;
+  featuredImageCrop?: ImageCropConfig;
+  layoutOrder?: Array<string | LayoutBlockItem>;
   published?: boolean;
   showDate?: boolean;
   customCss?: string;
