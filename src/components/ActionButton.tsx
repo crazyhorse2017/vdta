@@ -59,7 +59,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({ button, className = 
       <a
         href={href}
         style={style}
-        className={`vdta-btn ${className}`}
+        data-variant={variant} className={`vdta-btn ${className}`}
         target={button.openInNewTab ? '_blank' : undefined}
         rel={button.openInNewTab ? 'noopener noreferrer' : undefined}
         download={button.download ? true : undefined}
@@ -70,7 +70,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({ button, className = 
   }
 
   return (
-    <Link to={href} style={style} className={`vdta-btn ${className}`}>
+    <Link to={href} style={style} data-variant={variant} className={`vdta-btn ${className}`}>
       {button.label}
     </Link>
   );

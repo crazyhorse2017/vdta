@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Route, Routes, useParams } from 'react-router-dom';
+import { BrowserRouter, MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { MDXProvider } from '@mdx-js/react';
 import {
   allPages,
@@ -35,45 +35,54 @@ const DynamicSlugRoute: React.FC = () => {
   return <NotFoundPage />;
 };
 
-export const App: React.FC = () => {
+/** `previewRoute` is set only by the editor's live preview, whose frame may not change its address. */
+export const App: React.FC<{ previewRoute?: string }> = ({ previewRoute }) => {
   useEffect(() => {
     applyThemeToDocument(themeConfig, siteConfig);
   }, []);
 
   const homePage = getPageBySlug('home');
 
+  const site = (
+    <div className="min-h-screen flex flex-col bg-[var(--vdta-color-page-bg)] text-[var(--vdta-color-text)]">
+      <Header site={siteConfig} />
+
+      <main className="flex-1 flex flex-col w-full">
+        <Routes>
+          <Route
+            path="/"
+            element={homePage ? <CmsPage page={homePage} /> : <NotFoundPage />}
+          />
+
+          {allPages
+            .filter((p) => p.frontmatter.slug !== 'home')
+            .map((page) => (
+              <Route
+                key={page.frontmatter.slug}
+                path={`/${page.frontmatter.slug}`}
+                element={<CmsPage page={page} />}
+              />
+            ))}
+
+          <Route path="/events/:slug" element={<EventSlugRoute />} />
+          <Route path="/:slug" element={<DynamicSlugRoute />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+
+      <Footer site={siteConfig} />
+    </div>
+  );
+
   return (
     <MDXProvider>
-      <BrowserRouter>
-        <div className="min-h-screen flex flex-col bg-[var(--vdta-color-page-bg)] text-[var(--vdta-color-text)]">
-          <Header site={siteConfig} />
-
-          <main className="flex-1 flex flex-col w-full">
-            <Routes>
-              <Route
-                path="/"
-                element={homePage ? <CmsPage page={homePage} /> : <NotFoundPage />}
-              />
-
-              {allPages
-                .filter((p) => p.frontmatter.slug !== 'home')
-                .map((page) => (
-                  <Route
-                    key={page.frontmatter.slug}
-                    path={`/${page.frontmatter.slug}`}
-                    element={<CmsPage page={page} />}
-                  />
-                ))}
-
-              <Route path="/events/:slug" element={<EventSlugRoute />} />
-              <Route path="/:slug" element={<DynamicSlugRoute />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </main>
-
-          <Footer site={siteConfig} />
-        </div>
-      </BrowserRouter>
+      {previewRoute ? (
+        <MemoryRouter key={previewRoute} initialEntries={[previewRoute]}>
+          {site}
+        </MemoryRouter>
+      ) : (
+        <BrowserRouter>{site}</BrowserRouter>
+      )}
     </MDXProvider>
   );
 };
