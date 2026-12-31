@@ -65,6 +65,9 @@ export const siteVars: Record<string, string[]> = {
   contentWidth: ['--vdta-container-max'],
 }
 
+/** Whether the header stays fixed to the top of the window, over the page. */
+export const fixedHeader = false
+
 /** What a palette also has to change here, for any palette and for light or dark ones. Sections and event cards have light backgrounds of their own. */
 export const paletteExtras = {
   any: '.vdta-header{background-color:var(--vdta-color-page-bg)!important}.vdta-btn:not([data-variant=outline]){--btn-bg:var(--vdta-btn-primary-bg)!important;--btn-text:var(--vdta-btn-primary-text)!important;--btn-border:var(--vdta-btn-primary-bg)!important;--btn-hover-bg:var(--vdta-btn-primary-hover-bg)!important;--btn-hover-text:var(--vdta-btn-primary-hover-text)!important}.vdta-btn[data-variant=outline]{--btn-text:var(--vdta-btn-outline-text)!important;--btn-border:var(--vdta-btn-outline-border)!important;--btn-hover-bg:var(--vdta-btn-outline-hover-bg)!important;--btn-hover-text:var(--vdta-btn-outline-hover-text)!important}footer{background-color:var(--vdta-color-footer-bg)!important}',
