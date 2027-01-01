@@ -114,6 +114,7 @@ export interface SiteConfig {
   siteDescription?: string;
   favicon?: string;
   appleTouchIcon?: string;
+  formEndpointUrl?: string;
   header: {
     visible?: boolean;
     sticky?: boolean;
@@ -365,6 +366,116 @@ export interface RichContentSectionData {
   dividerColor?: string;
 }
 
+export type DynamicFormFieldType =
+  | 'text'
+  | 'email'
+  | 'phone'
+  | 'textarea'
+  | 'select'
+  | 'radio'
+  | 'checkbox'
+  | 'date'
+  | 'number'
+  | 'file'
+  | 'section'
+  | 'info';
+
+export interface DynamicFormField {
+  label: string;
+  name?: string;
+  type?: DynamicFormFieldType;
+  required?: boolean;
+  width?: 'full' | 'half';
+  placeholder?: string;
+  options?: string;
+  helpText?: string;
+  conditionalField?: string;
+  conditionalValue?: string;
+}
+
+export interface DynamicFormConfig {
+  title?: string;
+  formType?: string;
+  heading?: string;
+  intro?: string;
+  introText?: string;
+  submitLabel?: string;
+  successHeading?: string;
+  successMessage?: string;
+  published?: boolean;
+  fields?: DynamicFormField[];
+}
+
+export interface FormSectionData {
+  type: 'formSection';
+  style?: SectionStyleConfig;
+  innerMaxWidth?: string;
+  formKind?: 'contact' | 'membership' | 'custom';
+  customFormSlug?: string;
+  heading?: string;
+  intro?: string;
+}
+
+export interface StatsBandSectionData {
+  type: 'statsBand';
+  style?: SectionStyleConfig;
+  heading?: string;
+  subtitle?: string;
+  items?: Array<{ value: string; suffix?: string; label: string }>;
+}
+
+export interface FaqAccordionSectionData {
+  type: 'faqAccordion';
+  style?: SectionStyleConfig;
+  innerMaxWidth?: string;
+  heading?: string;
+  intro?: string;
+  items?: Array<{ question: string; answer: string }>;
+}
+
+export interface CtaBannerSectionData {
+  type: 'ctaBanner';
+  style?: SectionStyleConfig;
+  heading?: string;
+  subtitle?: string;
+  buttons?: ButtonConfig[];
+}
+
+export interface ImageGallerySectionData {
+  type: 'imageGallery';
+  style?: SectionStyleConfig;
+  heading?: string;
+  intro?: string;
+  columnsDesktop?: number;
+  images?: Array<{ image: string; caption?: string; alt?: string }>;
+}
+
+export interface NewsFeedSectionData {
+  type: 'newsFeed';
+  style?: SectionStyleConfig;
+  heading?: string;
+  subtitle?: string;
+  count?: number;
+  columnsDesktop?: number;
+  readMoreLabel?: string;
+}
+
+export interface ResourcesFeedSectionData {
+  type: 'resourcesFeed';
+  style?: SectionStyleConfig;
+  heading?: string;
+  subtitle?: string;
+  category?: string;
+}
+
+export interface BoardDirectorySectionData {
+  type: 'boardDirectory';
+  style?: SectionStyleConfig;
+  heading?: string;
+  intro?: string;
+  columnsDesktop?: number;
+}
+
 export type PageSectionData =
   | SplitHeroSectionData
   | BannerHeroSectionData
@@ -373,7 +484,15 @@ export type PageSectionData =
   | ProfileCardSectionData
   | MapSplitSectionData
   | EventsFeedSectionData
-  | RichContentSectionData;
+  | RichContentSectionData
+  | FormSectionData
+  | StatsBandSectionData
+  | FaqAccordionSectionData
+  | CtaBannerSectionData
+  | ImageGallerySectionData
+  | NewsFeedSectionData
+  | ResourcesFeedSectionData
+  | BoardDirectorySectionData;
 
 export interface PageFrontmatter {
   title: string;
@@ -415,9 +534,79 @@ export interface EventFrontmatter {
   featuredImage?: string;
   featuredImageCrop?: ImageCropConfig;
   layoutOrder?: Array<string | LayoutBlockItem>;
+  sidebarOrder?: Array<string | LayoutBlockItem>;
   published?: boolean;
   showDate?: boolean;
+  showFeaturedImage?: boolean;
+  backLinkLabel?: string;
+  backLinkHref?: string;
+  showSidebar?: boolean;
+  sidebarPosition?: 'right' | 'left';
+  showRecentEvents?: boolean;
+  recentEventsHeading?: string;
+  recentEventsCount?: number;
+  showContactBox?: boolean;
+  contactBoxHeading?: string;
+  contactForm?: Partial<DynamicFormConfig>;
+  customSidebarHeading?: string;
+  customSidebarBody?: string;
   customCss?: string;
+}
+
+export interface NewsFrontmatter {
+  title: string;
+  slug: string;
+  date?: string;
+  category?: string;
+  excerpt?: string;
+  featuredImage?: string;
+  featuredImageCrop?: ImageCropConfig;
+  layoutOrder?: Array<string | LayoutBlockItem>;
+  sidebarOrder?: Array<string | LayoutBlockItem>;
+  published?: boolean;
+  showDate?: boolean;
+  showFeaturedImage?: boolean;
+  backLinkLabel?: string;
+  backLinkHref?: string;
+  showSidebar?: boolean;
+  sidebarPosition?: 'right' | 'left';
+  showRecentNews?: boolean;
+  recentNewsHeading?: string;
+  recentNewsCount?: number;
+  showContactBox?: boolean;
+  contactBoxHeading?: string;
+  contactForm?: Partial<DynamicFormConfig>;
+  customSidebarHeading?: string;
+  customSidebarBody?: string;
+  customCss?: string;
+}
+
+export interface ResourceItem {
+  title: string;
+  slug: string;
+  category?: string;
+  description?: string;
+  file?: string;
+  externalUrl?: string;
+  buttonLabel?: string;
+  featured?: boolean;
+  order?: number;
+  published?: boolean;
+}
+
+export interface BoardDirectoryMember {
+  name: string;
+  slug: string;
+  role?: string;
+  company?: string;
+  photo?: string;
+  photoCrop?: ImageCropConfig;
+  bio?: string;
+  phone?: string;
+  email?: string;
+  linkedin?: string;
+  order?: number;
+  visible?: boolean;
 }
 
 export type MdxComponent = ComponentType<{ components?: Record<string, ComponentType<any>> }>;
@@ -430,6 +619,12 @@ export interface LoadedPage {
 
 export interface LoadedEvent {
   frontmatter: EventFrontmatter;
+  Content: MdxComponent;
+  filePath: string;
+}
+
+export interface LoadedNews {
+  frontmatter: NewsFrontmatter;
   Content: MdxComponent;
   filePath: string;
 }
