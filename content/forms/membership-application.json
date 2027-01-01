@@ -1,0 +1,117 @@
+{
+  "formType": "membership-application",
+  "heading": "VDTA Online Membership Application",
+  "intro": "Apply online to join the Virginia DBE Transportation Association (VDTA) as a certified DBE Member or Affiliate Partner. Fields marked with * are required.",
+  "submitLabel": "Submit Membership Application",
+  "successHeading": "Membership Application Received",
+  "successMessage": "Thank you for applying to join VDTA! Our leadership team will review your membership application and reach out with next steps.",
+  "fields": [
+    {
+      "label": "Membership Type & Organization",
+      "name": "section_org",
+      "type": "section",
+      "required": false,
+      "width": "full"
+    },
+    {
+      "label": "Membership Level",
+      "name": "membershipLevel",
+      "type": "select",
+      "required": true,
+      "width": "half",
+      "options": "DBE Member (Certified Virginia DBE), Affiliate Member (Non-DBE Firm / Partner)"
+    },
+    {
+      "label": "Company / Firm Name",
+      "name": "company",
+      "type": "text",
+      "required": true,
+      "width": "half"
+    },
+    {
+      "label": "Virginia SWaM / DBE Certification Number (if applicable)",
+      "name": "certificationNumber",
+      "type": "text",
+      "required": false,
+      "width": "half"
+    },
+    {
+      "label": "Primary NAICS Codes / Specialties",
+      "name": "specialties",
+      "type": "text",
+      "required": false,
+      "width": "half",
+      "placeholder": "e.g. Heavy Civil, Engineering, Trucking, Traffic Control"
+    },
+    {
+      "label": "Primary Contact Information",
+      "name": "section_contact",
+      "type": "section",
+      "required": false,
+      "width": "full"
+    },
+    {
+      "label": "Full Name",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "width": "half"
+    },
+    {
+      "label": "Title / Role",
+      "name": "title",
+      "type": "text",
+      "required": true,
+      "width": "half"
+    },
+    {
+      "label": "Email Address",
+      "name": "email",
+      "type": "email",
+      "required": true,
+      "width": "half"
+    },
+    {
+      "label": "Phone Number",
+      "name": "phone",
+      "type": "phone",
+      "required": true,
+      "width": "half"
+    },
+    {
+      "label": "Business Address",
+      "name": "address",
+      "type": "text",
+      "required": true,
+      "width": "full"
+    },
+    {
+      "label": "Website URL",
+      "name": "website",
+      "type": "text",
+      "required": false,
+      "width": "half"
+    },
+    {
+      "label": "Attach Supporting Document or Capability Statement (optional)",
+      "name": "document",
+      "type": "file",
+      "required": false,
+      "width": "half"
+    },
+    {
+      "label": "Additional Comments",
+      "name": "comments",
+      "type": "textarea",
+      "required": false,
+      "width": "full"
+    },
+    {
+      "label": "I confirm that the information provided above is accurate and wish to apply for VDTA membership.",
+      "name": "agreement",
+      "type": "checkbox",
+      "required": true,
+      "width": "full"
+    }
+  ]
+}
