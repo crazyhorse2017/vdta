@@ -1,21 +1,37 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FileDown } from 'lucide-react';
+import { ChevronDown, ExternalLink, FileDown } from 'lucide-react';
 import type {
   BannerHeroSectionData,
+  BoardDirectorySectionData,
   BoardGridSectionData,
   CenteredTextSectionData,
+  CtaBannerSectionData,
   EventsFeedSectionData,
+  FaqAccordionSectionData,
+  FormSectionData,
+  ImageGallerySectionData,
   LoadedEvent,
   MapSplitSectionData,
+  NewsFeedSectionData,
   PageSectionData,
   ProfileCardSectionData,
+  ResourcesFeedSectionData,
   RichContentSectionData,
   SectionStyleConfig,
   SplitHeroSectionData,
+  StatsBandSectionData,
 } from '../../types/content';
-import { getEventsByCategory } from '../../lib/content';
+import {
+  allBoardMembers,
+  allNews,
+  allResources,
+  getCustomFormBySlug,
+  getEventsByCategory,
+} from '../../lib/content';
 import { ActionButton } from '../ActionButton';
+import { CroppedImage } from '../CroppedImage';
+import { DynamicFormRenderer, VdtaContactForm, VdtaMembershipForm } from '../DynamicForm';
 import { IconLinkList } from '../IconLinkList';
 import { MarkdownText } from '../MarkdownText';
 
@@ -730,6 +746,313 @@ const RichContentSection: React.FC<{ data: RichContentSectionData }> = ({ data }
   );
 };
 
+const FormSection: React.FC<{ data: FormSectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const customCfg =
+    data.formKind === 'custom' && data.customFormSlug
+      ? getCustomFormBySlug(data.customFormSlug)
+      : undefined;
+
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div
+        className="mx-auto bg-white p-7 md:p-10 rounded-xl border border-[#C2DFE3]"
+        style={{ maxWidth: data.innerMaxWidth || '840px' }}
+      >
+        {data.heading && <h2 className="vdta-h3 mb-2">{data.heading}</h2>}
+        {data.intro && (
+          <div className="mb-6">
+            <MarkdownText text={data.intro} />
+          </div>
+        )}
+        {data.formKind === 'membership' ? (
+          <VdtaMembershipForm hideHeader={Boolean(data.heading)} />
+        ) : data.formKind === 'custom' && customCfg ? (
+          <DynamicFormRenderer formConfig={customCfg} hideHeader={Boolean(data.heading)} />
+        ) : (
+          <VdtaContactForm hideHeader={Boolean(data.heading)} />
+        )}
+      </div>
+    </section>
+  );
+};
+
+const StatsBandSection: React.FC<{ data: StatsBandSectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div className="mx-auto" style={{ maxWidth: 'var(--vdta-container-max)' }}>
+        {(data.heading || data.subtitle) && (
+          <div className="text-center max-w-[720px] mx-auto mb-10">
+            {data.heading && <h2 className="vdta-h3 mb-2">{data.heading}</h2>}
+            {data.subtitle && <p className="vdta-body m-0">{data.subtitle}</p>}
+          </div>
+        )}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          {(data.items ?? []).map((st, idx) => (
+            <div key={idx} className="p-6 rounded-xl bg-white border border-[#C2DFE3] text-center">
+              <div className="text-4xl font-bold text-[var(--vdta-color-primary)]">
+                {st.value}
+                {st.suffix}
+              </div>
+              <div className="text-sm font-medium mt-2 opacity-85">{st.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const FaqAccordionSection: React.FC<{ data: FaqAccordionSectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div className="mx-auto" style={{ maxWidth: data.innerMaxWidth || '860px' }}>
+        {data.heading && <h2 className="vdta-h3 text-center mb-3">{data.heading}</h2>}
+        {data.intro && (
+          <div className="text-center mb-8">
+            <MarkdownText text={data.intro} />
+          </div>
+        )}
+        <div className="space-y-3">
+          {(data.items ?? []).map((item, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <div key={idx} className="border border-[#C2DFE3] rounded-xl bg-white overflow-hidden">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenIdx(isOpen ? null : idx)}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left font-semibold bg-[#f9fafd] hover:bg-[#eef6f8] border-0 cursor-pointer"
+                >
+                  <span>{item.question}</span>
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 text-[var(--vdta-color-primary)] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 py-4 text-sm border-t border-[#C2DFE3]/60">
+                    <MarkdownText text={item.answer} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const CtaBannerSection: React.FC<{ data: CtaBannerSectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const visibleButtons = (data.buttons ?? []).filter((b) => b.visible !== false);
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div
+        className="mx-auto p-8 md:p-12 rounded-2xl bg-[#253237] text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        style={{ maxWidth: 'var(--vdta-container-max)' }}
+      >
+        <div className="max-w-[660px]">
+          {data.heading && <h2 className="vdta-h3 text-white mb-2">{data.heading}</h2>}
+          {data.subtitle && <p className="m-0 text-white/85">{data.subtitle}</p>}
+        </div>
+        {visibleButtons.length > 0 && (
+          <div className="flex flex-wrap gap-3">
+            {visibleButtons.map((btn, idx) => (
+              <ActionButton key={`${btn.label}-${idx}`} button={btn} />
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+const ImageGallerySection: React.FC<{ data: ImageGallerySectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const cols =
+    data.columnsDesktop === 2 ? 'lg:grid-cols-2' : data.columnsDesktop === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div className="mx-auto" style={{ maxWidth: 'var(--vdta-container-max)' }}>
+        {data.heading && <h2 className="vdta-h3 text-center mb-3">{data.heading}</h2>}
+        {data.intro && (
+          <div className="text-center max-w-[720px] mx-auto mb-8">
+            <MarkdownText text={data.intro} />
+          </div>
+        )}
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${cols} gap-6`}>
+          {(data.images ?? []).map((img, idx) => (
+            <figure key={idx} className="m-0 rounded-xl overflow-hidden bg-white border border-[#C2DFE3]">
+              <div className="aspect-[4/3] overflow-hidden bg-slate-100">
+                <img src={img.image} alt={img.alt || img.caption || ''} loading="lazy" className="w-full h-full object-cover vdta-img-zoom" />
+              </div>
+              {img.caption && <figcaption className="p-3.5 text-sm text-[var(--vdta-color-text)]/85">{img.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const NewsFeedSection: React.FC<{ data: NewsFeedSectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const limit = Math.max(1, Number(data.count) || 6);
+  const posts = allNews.slice(0, limit);
+  const cols = data.columnsDesktop === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3';
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div className="mx-auto" style={{ maxWidth: 'var(--vdta-container-max)' }}>
+        {data.heading && <h2 className="vdta-h3 text-center mb-2">{data.heading}</h2>}
+        {data.subtitle && <p className="vdta-body text-center max-w-[720px] mx-auto mb-10">{data.subtitle}</p>}
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${cols} gap-7`}>
+          {posts.map((post) => (
+            <article key={post.frontmatter.slug} className="flex flex-col bg-white border border-[#C2DFE3] rounded-xl overflow-hidden hover:shadow-md transition-shadow">
+              {post.frontmatter.featuredImage && (
+                <Link to={`/news/${post.frontmatter.slug}`} className="block aspect-[4/3] overflow-hidden bg-slate-100">
+                  <img src={post.frontmatter.featuredImage} alt={post.frontmatter.title} loading="lazy" className="w-full h-full object-cover vdta-img-zoom" />
+                </Link>
+              )}
+              <div className="p-6 flex flex-col flex-1">
+                {post.frontmatter.date && (
+                  <time className="text-xs uppercase tracking-wider text-[var(--vdta-color-text)]/60 mb-2">
+                    {new Date(post.frontmatter.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  </time>
+                )}
+                <h3 className="vdta-h4 text-[18px] mb-2">
+                  <Link to={`/news/${post.frontmatter.slug}`} className="text-[var(--vdta-color-primary)] hover:underline no-underline">
+                    {post.frontmatter.title}
+                  </Link>
+                </h3>
+                {post.frontmatter.excerpt && <p className="vdta-body text-sm mb-4 flex-1">{post.frontmatter.excerpt}</p>}
+                <Link to={`/news/${post.frontmatter.slug}`} className="text-sm font-medium text-[var(--vdta-color-primary)] hover:underline">
+                  {data.readMoreLabel || 'Read More'} &rarr;
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const ResourcesFeedSection: React.FC<{ data: ResourcesFeedSectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const items = data.category
+    ? allResources.filter((r) => (r.category || '').toLowerCase() === data.category!.toLowerCase())
+    : allResources;
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div className="mx-auto" style={{ maxWidth: 'var(--vdta-container-max)' }}>
+        {data.heading && <h2 className="vdta-h3 text-center mb-2">{data.heading}</h2>}
+        {data.subtitle && <p className="vdta-body text-center max-w-[720px] mx-auto mb-10">{data.subtitle}</p>}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {items.map((r) => {
+            const href = r.file || r.externalUrl || '#';
+            return (
+              <article key={r.slug} className="p-6 rounded-xl bg-white border border-[#C2DFE3] flex flex-col">
+                {r.category && (
+                  <span className="self-start text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#e6f6f4] text-[#117a6b] mb-3">
+                    {r.category}
+                  </span>
+                )}
+                <h3 className="vdta-h4 text-[18px] mb-2">{r.title}</h3>
+                {r.description && <p className="vdta-body text-sm mb-5 flex-1">{r.description}</p>}
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={Boolean(r.file)}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--vdta-color-primary)] hover:underline mt-auto"
+                >
+                  {r.file ? <FileDown size={16} /> : <ExternalLink size={16} />}
+                  <span>{r.buttonLabel || (r.file ? 'Download PDF' : 'Open Resource')}</span>
+                </a>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const BoardDirectorySection: React.FC<{ data: BoardDirectorySectionData }> = ({ data }) => {
+  const styleVars = buildSectionVars(data.style);
+  const cols = data.columnsDesktop === 2 ? 'lg:grid-cols-2' : data.columnsDesktop === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+  return (
+    <section
+      id={data.style?.id}
+      style={styleVars}
+      className={`vdta-section py-14 px-[8%] max-lg:px-[5%] ${data.style?.customClass || ''}`}
+    >
+      <div className="mx-auto" style={{ maxWidth: 'var(--vdta-container-max)' }}>
+        {data.heading && <h2 className="vdta-h3 text-center mb-3">{data.heading}</h2>}
+        {data.intro && (
+          <div className="text-center max-w-[720px] mx-auto mb-10">
+            <MarkdownText text={data.intro} />
+          </div>
+        )}
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${cols} gap-8`}>
+          {allBoardMembers.map((m) => (
+            <article key={m.slug} className="p-6 rounded-xl bg-white border border-[#C2DFE3] text-center flex flex-col items-center">
+              {m.photo && (
+                <div className="w-full max-w-[240px] mb-4">
+                  <CroppedImage src={m.photo} crop={m.photoCrop} defaultAlt={m.name} />
+                </div>
+              )}
+              <h3 className="vdta-h4 text-[18px] text-[var(--vdta-color-primary)] mb-1">{m.name}</h3>
+              {m.role && <p className="text-sm font-medium m-0">{m.role}</p>}
+              {m.company && <p className="text-xs opacity-75 mt-1 mb-2">{m.company}</p>}
+              {m.bio && <p className="text-sm opacity-85 mt-2">{m.bio}</p>}
+              {(m.email || m.phone) && (
+                <div className="mt-auto pt-3 text-xs space-y-1">
+                  {m.phone && <div><a href={`tel:${m.phone.replace(/[^\d+]/g, '')}`} className="text-[var(--vdta-color-primary)] hover:underline">{m.phone}</a></div>}
+                  {m.email && <div><a href={`mailto:${m.email}`} className="text-[var(--vdta-color-primary)] hover:underline">{m.email}</a></div>}
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
 export const SectionRenderer: React.FC<{ section: PageSectionData; index: number }> = ({
   section,
   index,
@@ -763,6 +1086,30 @@ export const SectionRenderer: React.FC<{ section: PageSectionData; index: number
       break;
     case 'richContent':
       rendered = <RichContentSection data={section} />;
+      break;
+    case 'formSection':
+      rendered = <FormSection data={section} />;
+      break;
+    case 'statsBand':
+      rendered = <StatsBandSection data={section} />;
+      break;
+    case 'faqAccordion':
+      rendered = <FaqAccordionSection data={section} />;
+      break;
+    case 'ctaBanner':
+      rendered = <CtaBannerSection data={section} />;
+      break;
+    case 'imageGallery':
+      rendered = <ImageGallerySection data={section} />;
+      break;
+    case 'newsFeed':
+      rendered = <NewsFeedSection data={section} />;
+      break;
+    case 'resourcesFeed':
+      rendered = <ResourcesFeedSection data={section} />;
+      break;
+    case 'boardDirectory':
+      rendered = <BoardDirectorySection data={section} />;
       break;
     default:
       return null;
