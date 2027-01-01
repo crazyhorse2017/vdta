@@ -1,0 +1,58 @@
+{
+  "formType": "contact",
+  "heading": "Send Us a Message",
+  "introText": "Have questions about VDTA membership, DBE initiatives, or upcoming legislative events? Fill out the form below and our team will respond promptly.",
+  "submitLabel": "Send Message",
+  "successHeading": "Message Sent Successfully",
+  "successMessage": "Thank you for contacting the Virginia DBE Transportation Association (VDTA). A member of our team will follow up shortly.",
+  "fields": [
+    {
+      "label": "Full Name",
+      "name": "name",
+      "type": "text",
+      "required": true,
+      "width": "half",
+      "placeholder": ""
+    },
+    {
+      "label": "Company / Organization",
+      "name": "company",
+      "type": "text",
+      "required": false,
+      "width": "half",
+      "placeholder": ""
+    },
+    {
+      "label": "Email Address",
+      "name": "email",
+      "type": "email",
+      "required": true,
+      "width": "half",
+      "placeholder": ""
+    },
+    {
+      "label": "Phone Number",
+      "name": "phone",
+      "type": "phone",
+      "required": false,
+      "width": "half",
+      "placeholder": ""
+    },
+    {
+      "label": "Topic",
+      "name": "topic",
+      "type": "select",
+      "required": false,
+      "width": "full",
+      "options": "General Inquiry, Membership & Joining VDTA, Events & Legislative Day, DBE Resources & Advocacy, Media / Partnership"
+    },
+    {
+      "label": "Message",
+      "name": "message",
+      "type": "textarea",
+      "required": true,
+      "width": "full",
+      "placeholder": "How can VDTA help you?"
+    }
+  ]
+}
