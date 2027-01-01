@@ -67,6 +67,11 @@
 .lcf-icon-btn{width:28px;height:28px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);background:transparent;border-radius:5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:13px}
 .lcf-icon-btn:hover:not(:disabled){background:color-mix(in srgb,currentColor 10%,transparent)}
 .lcf-icon-btn:disabled{opacity:.3;cursor:not-allowed}
+/* Form submissions deep-link callout */
+.lcf-sublink{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:9px;border:1px solid color-mix(in srgb,var(--sui-primary-accent-color,#1BA896) 42%,transparent);background:color-mix(in srgb,var(--sui-primary-accent-color,#1BA896) 9%,transparent)}
+.lcf-sublink-title{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:6px}
+.lcf-sublink-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:7px;background:var(--sui-primary-accent-color,#1BA896);color:#fff !important;text-decoration:none !important;font-weight:600;font-size:13px;transition:filter .15s}
+.lcf-sublink-btn:hover{filter:brightness(1.08)}
 `;
   document.head.append(style);
 
@@ -704,6 +709,80 @@
       )
     );
   }
+
+  /* ========================================================================
+   * 3. Direct Form Submissions Link Button (`widget: submissions-link`)
+   * ======================================================================== */
+  const sanitizeFormSlug = (raw, fallback) => {
+    const slug = String(raw || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/-{2,}/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 64);
+    return slug || fallback || 'contact';
+  };
+
+  function SubmissionsLinkControl({ field, entry, forID }) {
+    const getOpt = (k, def = '') => {
+      const v = field?.get ? field.get(k) : field?.[k];
+      return v !== undefined && v !== null ? v : def;
+    };
+    const baseUrl = String(getOpt('submissionsUrl', 'https://cms.ralex.page/t/vdta/submissions')).replace(/\/+$/, '');
+    const defaultFormType = String(getOpt('defaultFormType', 'contact'));
+    const title = String(getOpt('title', 'Form Submissions Inbox'));
+    const description = String(
+      getOpt('description', 'View, filter, and manage all submissions received from this form.')
+    );
+    const buttonLabel = String(getOpt('buttonLabel', '📬 View Form Submissions ↗'));
+
+    let resolvedType = defaultFormType;
+    try {
+      const data = toPlain(entry?.get ? entry.get('data') : entry?.data);
+      const customPath = String(getOpt('formTypeField', '')).trim();
+      if (data && customPath) {
+        const parts = customPath.split('.');
+        let cur = data;
+        for (const p of parts) cur = cur?.[p];
+        if (typeof cur === 'string' && cur.trim()) {
+          resolvedType = sanitizeFormSlug(cur, defaultFormType);
+        }
+      }
+    } catch {}
+
+    const href = `${baseUrl}?form=${encodeURIComponent(resolvedType)}`;
+    return h('div', { className: 'lcf', id: forID },
+      h('div', { className: 'lcf-sublink' },
+        h('div', null,
+          h('div', { className: 'lcf-sublink-title' }, title),
+          h('div', { className: 'lcf-muted' }, `${description} Section: "${resolvedType}"`)
+        ),
+        h('a', {
+          className: 'lcf-sublink-btn',
+          href,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        }, buttonLabel)
+      )
+    );
+  }
+
+  CMS.registerFieldType({
+    name: 'submissions-link',
+    controlComponent: SubmissionsLinkControl,
+    previewComponent: () => h('span', null, ''),
+    schema: {
+      properties: {
+        submissionsUrl: { type: 'string' },
+        defaultFormType: { type: 'string' },
+        formTypeField: { type: 'string' },
+        title: { type: 'string' },
+        description: { type: 'string' },
+        buttonLabel: { type: 'string' },
+      },
+    },
+  });
 
   CMS.registerFieldType({
     name: 'image-crop',
