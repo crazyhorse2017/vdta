@@ -511,6 +511,59 @@ a.vdta-icon-link:hover {
   list-style-type: decimal;
 }
 
+.vdta-mdx-prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--vdta-color-divider, #25323740);
+  margin: 2rem 0;
+}
+
+.vdta-mdx-prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.75rem 1.25rem;
+  border-left: 4px solid var(--vdta-color-primary);
+  background: #f9fafd;
+  font-style: italic;
+}
+
+.vdta-mdx-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+}
+
+.vdta-mdx-prose th,
+.vdta-mdx-prose td {
+  border: 1px solid #c2dfe3;
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+}
+
+.vdta-mdx-prose th {
+  background: #f2f9fa;
+  font-weight: 600;
+}
+
+/* Dynamic Form Inputs */
+.vdta-input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #c2dfe3;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--vdta-color-text);
+  font-family: var(--vdta-font-body);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vdta-input:focus {
+  border-color: var(--vdta-color-primary);
+  box-shadow: 0 0 0 3px rgba(27, 168, 150, 0.16);
+}
+
 /* Tablet Breakpoint (<= 1024px) */
 @media (max-width: 1024px) {
   body {

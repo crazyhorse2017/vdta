@@ -3,16 +3,21 @@ import { BrowserRouter, MemoryRouter, Route, Routes, useParams } from 'react-rou
 import { MDXProvider } from '@mdx-js/react';
 import {
   allPages,
+  getCustomFormBySlug,
   getEventBySlug,
+  getNewsBySlug,
   getPageBySlug,
   siteConfig,
   themeConfig,
 } from './lib/content';
 import { applyThemeToDocument } from './lib/themeEngine';
+import { mdxComponents } from './components/MdxComponents';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CmsPage } from './pages/CmsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
+import { NewsDetailPage } from './pages/NewsDetailPage';
+import { CustomFormPage } from './pages/CustomFormPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 const EventSlugRoute: React.FC = () => {
@@ -20,6 +25,20 @@ const EventSlugRoute: React.FC = () => {
   const event = slug ? getEventBySlug(slug) : undefined;
   if (!event) return <NotFoundPage />;
   return <EventDetailPage event={event} />;
+};
+
+const NewsSlugRoute: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const post = slug ? getNewsBySlug(slug) : undefined;
+  if (!post) return <NotFoundPage />;
+  return <NewsDetailPage post={post} />;
+};
+
+const CustomFormSlugRoute: React.FC = () => {
+  const { slug } = useParams<{ slug: string }>();
+  const form = slug ? getCustomFormBySlug(slug) : undefined;
+  if (!form) return <NotFoundPage />;
+  return <CustomFormPage formConfig={form} />;
 };
 
 const DynamicSlugRoute: React.FC = () => {
@@ -31,6 +50,9 @@ const DynamicSlugRoute: React.FC = () => {
 
   const event = getEventBySlug(slug);
   if (event) return <EventDetailPage event={event} />;
+
+  const post = getNewsBySlug(slug);
+  if (post) return <NewsDetailPage post={post} />;
 
   return <NotFoundPage />;
 };
@@ -65,6 +87,8 @@ export const App: React.FC<{ previewRoute?: string }> = ({ previewRoute }) => {
             ))}
 
           <Route path="/events/:slug" element={<EventSlugRoute />} />
+          <Route path="/news/:slug" element={<NewsSlugRoute />} />
+          <Route path="/forms/:slug" element={<CustomFormSlugRoute />} />
           <Route path="/:slug" element={<DynamicSlugRoute />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
@@ -75,7 +99,7 @@ export const App: React.FC<{ previewRoute?: string }> = ({ previewRoute }) => {
   );
 
   return (
-    <MDXProvider>
+    <MDXProvider components={mdxComponents}>
       {previewRoute ? (
         <MemoryRouter key={previewRoute} initialEntries={[previewRoute]}>
           {site}
